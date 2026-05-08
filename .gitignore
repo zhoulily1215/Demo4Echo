@@ -1,3 +1,28 @@
 # *.o
 .vscode/
 
+# === 备份文件 ===
+*.7z
+*.bak
+*.backup
+
+# === Python ===
+__pycache__/
+*.pyc
+*.pyo
+
+# === 虚拟环境 ===
+AIChatServerEnv/
+venv/
+.venv/
+
+# === 日志 ===
+logs/
+*.log
+
+# === 编辑器 ===
+.idea/
+
+# === 系统 ===
+.DS_Store
+Thumbs.db
