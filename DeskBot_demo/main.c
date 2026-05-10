@@ -9,6 +9,11 @@
 #include "gui_app/common/lv_lib.h"
 #include "gui_app/ui.h"
 
+// 添加运动控制相关头文件
+#include "common/gpio_manager/motor_control.h"   // 提供 motor_init, motor_cleanup
+#include "common/gpio_manager/encoder.h"         // 提供 encoder_init, encoder_cleanup
+#include "common/gpio_manager/motion_control.h"               // 提供 motion_control_init, motion_control_stop
+
 static const char *getenv_default(const char *name, const char *dflt)
 {
     return getenv(name) ? : dflt;

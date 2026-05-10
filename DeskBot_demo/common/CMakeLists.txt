@@ -18,3 +18,5 @@ if(TARGET_ARM)
     # 添加 ALSA 库到 common 静态库
     target_link_libraries(common PRIVATE ALSA::ALSA)
 endif()
+
+target_link_libraries(common PRIVATE gpiod pthread)

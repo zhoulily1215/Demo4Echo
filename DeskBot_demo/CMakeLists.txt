@@ -179,3 +179,39 @@ if(NOT TARGET clean-all)
         COMMENT "Cleaning all generated files."
     )
 endif()
+
+# 电机测试程序
+add_executable(test_motor tests/test_motor.c)
+target_link_libraries(test_motor common gpiod pthread)
+target_include_directories(test_motor PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+set_target_properties(test_motor PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${OUTPUT_PATH})
+
+# 编码器测试程序
+add_executable(test_encoder tests/test_encoder.c)
+target_link_libraries(test_encoder common gpiod pthread)
+target_include_directories(test_encoder PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+set_target_properties(test_encoder PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${OUTPUT_PATH})
+
+# 编码器中断测试程序
+add_executable(test_encoder_interrupt tests/test_encoder_interrupt.c)
+target_link_libraries(test_encoder_interrupt common gpiod pthread)
+target_include_directories(test_encoder_interrupt PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+set_target_properties(test_encoder_interrupt PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${OUTPUT_PATH})
+
+# 电机+编码器联合测试程序
+add_executable(test_motor_encoder tests/test_motor_encoder.c)
+target_link_libraries(test_motor_encoder common gpiod pthread)
+target_include_directories(test_motor_encoder PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+set_target_properties(test_motor_encoder PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${OUTPUT_PATH})
+
+# PID 闭环控制测试程序
+add_executable(test_pid_control tests/test_pid_control.c)
+target_link_libraries(test_pid_control common gpiod pthread)
+target_include_directories(test_pid_control PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+set_target_properties(test_pid_control PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${OUTPUT_PATH})
+
+# 开环距离测试程序（用于校准）
+add_executable(test_open_loop_distance tests/test_open_loop_distance.c)
+target_link_libraries(test_open_loop_distance common gpiod pthread)
+target_include_directories(test_open_loop_distance PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+set_target_properties(test_open_loop_distance PROPERTIES RUNTIME_OUTPUT_DIRECTORY ${OUTPUT_PATH})
