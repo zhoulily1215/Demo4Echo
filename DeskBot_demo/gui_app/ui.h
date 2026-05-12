@@ -9,6 +9,7 @@ extern "C" {
 #include "./common/lv_lib.h"
 #include "../common/sys_manager/sys_manager.h"
 #include "../common/gpio_manager/gpio_manager.h"
+#include "../common/gpio_manager/motion_control.h"
 
 #define UI_SCREEN_WIDTH 320
 #define UI_SCREEN_HEIGHT 240

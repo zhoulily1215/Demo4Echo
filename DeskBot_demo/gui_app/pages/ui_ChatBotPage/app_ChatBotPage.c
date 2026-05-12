@@ -3,6 +3,7 @@
 #include "ui_ChatBotPage.h"
 #include "app_ChatBotPage.h"
 #include "../../../../AIChat_demo/Client/c_interface/AIchat_c_interface.h"
+#include "../../../common/gpio_manager/motion_control.h"
 
 static void* app_instance = NULL; // AI Chat 应用实例
 static pthread_t ai_chat_thread;  // 线程 ID
@@ -71,88 +72,128 @@ int get_ai_chat_state(void) {
     return get_aichat_app_state(app_instance);
 }
 
-// 专门处理Intent，目前只有运动
 void chat_bot_get_intent_process()
 {
     IntentData intent_data;
-    uint8_t chat_bot_move_dir = 0;
-    if (get_aichat_app_intent(app_instance, &intent_data)) {
-        // 打印 function_name 和 arguments
-        printf("Function Name: %s\n", intent_data.function_name);
+    // 1. 获取意图数据，如果没有则直接返回
+    if (!get_aichat_app_intent(app_instance, &intent_data)) {
+        return;   // 没有新意图，不做任何处理
+    }
+
+    // 2. 打印调试信息
+    printf("Function Name: %s\n", intent_data.function_name);
+    for (int i = 0; i < intent_data.argument_count; i++) {
+        printf("Argument %s: %s\n", intent_data.argument_keys[i], intent_data.argument_values[i]);
+    }
+
+    // 3. 根据 function_name 分发
+    if (strcmp(intent_data.function_name, "robot_move_forward") == 0) {
+        float distance = 0.0f;
         for (int i = 0; i < intent_data.argument_count; i++) {
-            printf("Argument %s: %s\n", intent_data.argument_keys[i], intent_data.argument_values[i]);
+            if (strcmp(intent_data.argument_keys[i], "distance") == 0) {
+                distance = atof(intent_data.argument_values[i]);
+                break;
+            }
         }
-        // 根据 function_name 和 arguments 执行相应逻辑
-        if (strcmp(intent_data.function_name, "robot_move") == 0) {
-            for (int i = 0; i < intent_data.argument_count; i++) {
-                if (strcmp(intent_data.argument_keys[i], "direction") == 0) {
-                    if (strcmp(intent_data.argument_values[i], "forward") == 0) {
-                        chat_bot_move_dir = 1;
-                    } else if (strcmp(intent_data.argument_values[i], "backward") == 0) {
-                        chat_bot_move_dir = 2;
-                    } else if (strcmp(intent_data.argument_values[i], "left") == 0) {
-                        chat_bot_move_dir = 3;
-                    } else if (strcmp(intent_data.argument_values[i], "right") == 0) {
-                        chat_bot_move_dir = 4;
-                    } else {
-                        chat_bot_move_dir = 0; // 停止
-                    }
-                    chat_bot_move(chat_bot_move_dir);
+        if (distance > 0) {
+            motion_set_target(distance, 0.0f);
+            printf("Set target distance: %.1f cm\n", distance);
+        }
+    }
+    else if (strcmp(intent_data.function_name, "robot_move_backward") == 0) {
+        float distance = 0.0f;
+        for (int i = 0; i < intent_data.argument_count; i++) {
+            if (strcmp(intent_data.argument_keys[i], "distance") == 0) {
+                distance = atof(intent_data.argument_values[i]);
+                break;
+            }
+        }
+        if (distance > 0) {
+            motion_set_target(-distance, 0.0f);
+            printf("Set target distance backward: %.1f cm\n", distance);
+        }
+    }
+    else if (strcmp(intent_data.function_name, "robot_turn") == 0) {
+        float angle = 0.0f;
+        for (int i = 0; i < intent_data.argument_count; i++) {
+            if (strcmp(intent_data.argument_keys[i], "angle") == 0) {
+                angle = atof(intent_data.argument_values[i]);
+                break;
+            }
+        }
+        if (angle != 0) {
+            motion_set_target(0.0f, angle);
+            printf("Set target angle: %.1f deg\n", angle);
+        }
+    }
+    else if (strcmp(intent_data.function_name, "robot_move") == 0) {
+        // 兼容旧指令：固定距离/角度
+        for (int i = 0; i < intent_data.argument_count; i++) {
+            if (strcmp(intent_data.argument_keys[i], "direction") == 0) {
+                if (strcmp(intent_data.argument_values[i], "forward") == 0) {
+                    motion_set_target(10.0f, 0.0f);
+                } else if (strcmp(intent_data.argument_values[i], "backward") == 0) {
+                    motion_set_target(-10.0f, 0.0f);
+                } else if (strcmp(intent_data.argument_values[i], "left") == 0) {
+                    motion_set_target(0.0f, -90.0f);
+                } else if (strcmp(intent_data.argument_values[i], "right") == 0) {
+                    motion_set_target(0.0f, 90.0f);
+                } else {
+                    motion_set_target(0.0f, 0.0f);
                 }
+                break;
             }
         }
     }
-    else {
-        chat_bot_move(0);
-    }
+    // 其他未知意图可以忽略
 }
 
-// 0 none, 1 forward, 2 back, 3 left, 4 right.
-void chat_bot_move(int dir)
-{
-    // forward
-    if(dir == 1)
-    {
-        LV_LOG_INFO("Move forward.");
-        gpio_set_value(MOTOR1_INA, 0);
-        gpio_set_value(MOTOR1_INB, 1); // left side move forward
-        gpio_set_value(MOTOR2_INA, 0);
-        gpio_set_value(MOTOR2_INB, 1); // right side move forward
-    }
-    // backward
-    else if(dir == 2)
-    {
-        LV_LOG_INFO("Move backward.");
-        gpio_set_value(MOTOR1_INA, 1); // left side move back
-        gpio_set_value(MOTOR1_INB, 0); 
-        gpio_set_value(MOTOR2_INA, 1); // right side move back
-        gpio_set_value(MOTOR2_INB, 0); 
-    }
-    // left
-    else if(dir == 3)
-    {
-        LV_LOG_INFO("Move turn left.");
-        gpio_set_value(MOTOR1_INA, 1); // left side move back
-        gpio_set_value(MOTOR1_INB, 0); 
-        gpio_set_value(MOTOR2_INA, 0); 
-        gpio_set_value(MOTOR2_INB, 1); // right side move forward
-    }
-    // right
-    else if(dir == 4)
-    {
-        LV_LOG_INFO("Move turn right.");
-        gpio_set_value(MOTOR1_INA, 0); 
-        gpio_set_value(MOTOR1_INB, 1); // left side move forward
-        gpio_set_value(MOTOR2_INA, 1); // right side move back
-        gpio_set_value(MOTOR2_INB, 0); 
-    }
-    // reset(stop)
-    else 
-    {
-        gpio_set_value(MOTOR1_INA, 0);
-        gpio_set_value(MOTOR1_INB, 0);
-        gpio_set_value(MOTOR2_INA, 0);
-        gpio_set_value(MOTOR2_INB, 0);
-    }
+// // 0 none, 1 forward, 2 back, 3 left, 4 right.
+// void chat_bot_move(int dir)
+// {
+//     // forward
+//     if(dir == 1)
+//     {
+//         LV_LOG_INFO("Move forward.");
+//         gpio_set_value(MOTOR1_INA, 0);
+//         gpio_set_value(MOTOR1_INB, 1); // left side move forward
+//         gpio_set_value(MOTOR2_INA, 0);
+//         gpio_set_value(MOTOR2_INB, 1); // right side move forward
+//     }
+//     // backward
+//     else if(dir == 2)
+//     {
+//         LV_LOG_INFO("Move backward.");
+//         gpio_set_value(MOTOR1_INA, 1); // left side move back
+//         gpio_set_value(MOTOR1_INB, 0); 
+//         gpio_set_value(MOTOR2_INA, 1); // right side move back
+//         gpio_set_value(MOTOR2_INB, 0); 
+//     }
+//     // left
+//     else if(dir == 3)
+//     {
+//         LV_LOG_INFO("Move turn left.");
+//         gpio_set_value(MOTOR1_INA, 1); // left side move back
+//         gpio_set_value(MOTOR1_INB, 0); 
+//         gpio_set_value(MOTOR2_INA, 0); 
+//         gpio_set_value(MOTOR2_INB, 1); // right side move forward
+//     }
+//     // right
+//     else if(dir == 4)
+//     {
+//         LV_LOG_INFO("Move turn right.");
+//         gpio_set_value(MOTOR1_INA, 0); 
+//         gpio_set_value(MOTOR1_INB, 1); // left side move forward
+//         gpio_set_value(MOTOR2_INA, 1); // right side move back
+//         gpio_set_value(MOTOR2_INB, 0); 
+//     }
+//     // reset(stop)
+//     else 
+//     {
+//         gpio_set_value(MOTOR1_INA, 0);
+//         gpio_set_value(MOTOR1_INB, 0);
+//         gpio_set_value(MOTOR2_INA, 0);
+//         gpio_set_value(MOTOR2_INB, 0);
+//     }
     
-}
+// }
