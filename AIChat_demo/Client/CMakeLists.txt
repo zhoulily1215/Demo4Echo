@@ -46,6 +46,25 @@ include_directories(
     ${WEBSOCKETPP_INCLUDE_DIRS}
 )
 
+# 添加 DeskBot_demo common 库的路径
+# 设置 common 库的路径
+set(DESKBOT_COMMON_PATH "${CMAKE_CURRENT_SOURCE_DIR}/../../DeskBot_demo")
+message(STATUS "DeskBot common path: ${DESKBOT_COMMON_PATH}")
+
+# 添加 common 库的头文件路径
+include_directories(
+    ${DESKBOT_COMMON_PATH}/common
+    ${DESKBOT_COMMON_PATH}/common/gpio_manager
+    ${DESKBOT_COMMON_PATH}/common/sys_manager
+)
+
+# 添加 common 库的源文件（如果需要直接编译）
+# file(GLOB COMMON_SOURCES
+#     "${DESKBOT_COMMON_PATH}/common/*.c"
+#     "${DESKBOT_COMMON_PATH}/common/gpio_manager/*.c"
+#     "${DESKBOT_COMMON_PATH}/common/sys_manager/*.c"
+# )
+
 # Add the source files
 add_library(AIChatCore STATIC
     Audio/AudioProcess.cc
@@ -67,6 +86,10 @@ add_library(AIChatCore STATIC
     Application/UserStates/Speaking.cc
     # User defined intents
     Application/UserIntents/RobotMove.cc
+
+    Application/UserIntents/RobotMoveForward.cc
+    Application/UserIntents/RobotMoveBackward.cc
+    Application/UserIntents/RobotTurn.cc
 )
 
 # Link libraries for opus and websocketpp
@@ -77,6 +100,29 @@ target_link_libraries(AIChatCore
     ${WEBSOCKETPP_LIBRARIES}
     snowboy-detect-c-wrapper
 )
+
+# 尝试链接已构建的 common 库
+# 首先尝试查找已构建的库文件
+if(EXISTS "${DESKBOT_COMMON_PATH}/build/common/libcommon.a")
+    message(STATUS "Found pre-built common library: ${DESKBOT_COMMON_PATH}/build/common/libcommon.a")
+    target_link_libraries(AIChatCore ${DESKBOT_COMMON_PATH}/build/common/libcommon.a)
+else()
+    message(STATUS "Common library not found at ${DESKBOT_COMMON_PATH}/build/common/libcommon.a")
+    # 如果没有预构建的库，我们可以尝试构建它
+    message(STATUS "Will attempt to build common library from source")
+endif()
+
+# 添加 gpiod 库（common 库依赖它）
+find_library(GPIOD_LIB gpiod)
+if(GPIOD_LIB)
+    message(STATUS "Found gpiod library: ${GPIOD_LIB}")
+    target_link_libraries(AIChatCore ${GPIOD_LIB})
+else()
+    message(WARNING "gpiod library not found, common library may not work properly")
+endif()
+
+# 添加 pthread 库
+target_link_libraries(AIChatCore pthread)
 
 # Add the executable and link it to the core library
 add_executable(AIChatClient 

@@ -1,42 +1,61 @@
 #include "IntentsRegistry.h"
 #include "UserIntents/RobotMove.h"
 
-void IntentsRegistry::RegisterAllFunctions(IntentHandler& intent_handler) {
-    // 注册机器人移动相关的函数
-    intent_handler.RegisterFunction("robot_move", RobotMove::Move);
+#include "UserIntents/RobotMoveForward.h"   // 新增
+#include "UserIntents/RobotMoveBackward.h"  // 新增
+#include "UserIntents/RobotTurn.h"          // 新增
 
-    // 如果有其他功能模块，可以在这里继续注册
-    // intent_handler.RegisterFunction("audio_play", AudioControl::Play);
+
+void IntentsRegistry::RegisterAllFunctions(IntentHandler& intent_handler) {
+    // 注册旧函数（保留兼容）
+    intent_handler.RegisterFunction("robot_move", RobotMove::Move);
+    // 注册新函数
+    intent_handler.RegisterFunction("robot_move_forward", RobotMoveForward::Move);
+    intent_handler.RegisterFunction("robot_move_backward", RobotMoveBackward::Move);
+    intent_handler.RegisterFunction("robot_turn", RobotTurn::Move);
 }
 
 Json::Value IntentsRegistry::GenerateRegisterMessage() {
     Json::Value message;
     message["type"] = "functions_register";
 
-    // 添加 robot_move 的元信息
+    // --- 旧函数 robot_move ---
     Json::Value robot_move;
     robot_move["name"] = "robot_move";
     robot_move["description"] = "让机器人运动";
-
-    // 添加多个 arguments
-    Json::Value arguments;
-    arguments["direction"] = "字符数据,分别有forward,backward,left和right";
-    arguments["speed"] = "整数数据,表示运动速度";
-    arguments["duration"] = "浮点数,表示运动持续时间（秒）";
-    robot_move["arguments"] = arguments;
-
-    // 将 robot_move 添加到 functions 数组中
+    Json::Value move_args;
+    move_args["direction"] = "字符数据,分别有forward,backward,left和right";
+    // move_args["speed"] = "整数数据,表示运动速度";
+    // move_args["duration"] = "浮点数,表示运动持续时间（秒）";
+    robot_move["arguments"] = move_args;
     message["functions"].append(robot_move);
 
-    // 如果有其他功能模块，可以在这里继续添加元信息
-    // Json::Value audio_play;
-    // audio_play["name"] = "audio_play";
-    // audio_play["description"] = "播放音频文件";
-    // Json::Value audio_arguments;
-    // audio_arguments["file"] = "字符串,表示音频文件路径";
-    // audio_arguments["volume"] = "整数数据,表示音量大小";
-    // audio_play["arguments"] = audio_arguments;
-    // message["functions"].append(audio_play);
+    // --- 新函数 robot_move_forward ---
+    Json::Value move_forward;
+    move_forward["name"] = "robot_move_forward";
+    move_forward["description"] = "让机器人向前移动指定的距离";
+    Json::Value forward_args;
+    forward_args["distance"] = "浮点数,表示移动距离（厘米）";
+    move_forward["arguments"] = forward_args;
+    message["functions"].append(move_forward);
+
+    // --- 新函数 robot_move_backward ---
+    Json::Value move_backward;
+    move_backward["name"] = "robot_move_backward";
+    move_backward["description"] = "让机器人向后移动指定的距离";
+    Json::Value backward_args;
+    backward_args["distance"] = "浮点数,表示移动距离（厘米）";
+    move_backward["arguments"] = backward_args;
+    message["functions"].append(move_backward);
+
+    // --- 新函数 robot_turn ---
+    Json::Value turn;
+    turn["name"] = "robot_turn";
+    turn["description"] = "让机器人原地旋转指定的角度";
+    Json::Value turn_args;
+    turn_args["angle"] = "浮点数,表示旋转角度（度）";
+    turn["arguments"] = turn_args;
+    message["functions"].append(turn);
 
     return message;
 }
