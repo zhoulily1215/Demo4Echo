@@ -26,3 +26,6 @@ logs/
 # === 系统 ===
 .DS_Store
 Thumbs.db
+
+# === 机密信息(API key 等)严禁入库 ===
+secrets.h

@@ -10,6 +10,8 @@
 #include "./pages/ui_GameMemoryPage/ui_GameMemoryPage.h"
 #include "./pages/ui_DrawPage/ui_DrawPage.h"
 #include "./pages/ui_CalculatorPage/ui_CalculatorPage.h"
+#include "secrets.h"
+
 ///////////////////// VARIABLES ////////////////////
 
 lv_lib_pm_t page_manager;
@@ -153,12 +155,12 @@ static void _sys_para_init(void)
         ui_system_para.auto_location = false;
         strcpy(ui_system_para.location.city, "东城区");
         strcpy(ui_system_para.location.adcode, "110101");
-        strcpy(ui_system_para.gaode_api_key, "your_amap_key");
+        strcpy(ui_system_para.gaode_api_key, AMAP_API_KEY);
         strcpy(ui_system_para.aichat_app_info.addr, "172.32.0.100");
         ui_system_para.aichat_app_info.port = 8765;
         strcpy(ui_system_para.aichat_app_info.token, "123456");
         strcpy(ui_system_para.aichat_app_info.device_id, "00:11:22:33:44:55");
-        strcpy(ui_system_para.aichat_app_info.aliyun_api_key, "your_aliyun_key");
+        strcpy(ui_system_para.aichat_app_info.aliyun_api_key, ALIYUN_API_KEY);
         ui_system_para.aichat_app_info.protocol_version = 1;
         ui_system_para.aichat_app_info.sample_rate = 16000;
         ui_system_para.aichat_app_info.channels = 1;
@@ -213,17 +215,17 @@ static void _sys_para_init(void)
 static void _gpios_init(void)
 {
     // GPIO
-    gpio_init(LED_BLUE, OUT_DIRECTION);
-    gpio_init(MOTOR1_INA, OUT_DIRECTION);
-    gpio_init(MOTOR1_INB, OUT_DIRECTION);
-    gpio_init(MOTOR2_INA, OUT_DIRECTION);
-    gpio_init(MOTOR2_INB, OUT_DIRECTION);
+    // gpio_init(LED_BLUE, OUT_DIRECTION);
+    // gpio_init(MOTOR1_INA, OUT_DIRECTION);
+    // gpio_init(MOTOR1_INB, OUT_DIRECTION);
+    // gpio_init(MOTOR2_INA, OUT_DIRECTION);
+    // gpio_init(MOTOR2_INB, OUT_DIRECTION);
     // set default value
-    gpio_set_value(LED_BLUE, 0);
-    gpio_set_value(MOTOR1_INA, 0);
-    gpio_set_value(MOTOR1_INB, 0);
-    gpio_set_value(MOTOR2_INA, 0);
-    gpio_set_value(MOTOR2_INB, 0);
+    // gpio_set_value(LED_BLUE, 0);
+    // gpio_set_value(MOTOR1_INA, 0);
+    // gpio_set_value(MOTOR1_INB, 0);
+    // gpio_set_value(MOTOR2_INA, 0);
+    // gpio_set_value(MOTOR2_INB, 0);
 }
 
 ///////////////////// timer //////////////////////
@@ -234,14 +236,14 @@ void _maintimer_cb(void)
     static uint16_t time_count2 = 299;
     time_count2++;
     // 每秒闪烁一次LED
-    if(time_count2 % 2 == 0)
-    {
-        gpio_set_value(LED_BLUE, 1);
-    }
-    else
-    {
-        gpio_set_value(LED_BLUE, 0);
-    }
+    // if(time_count2 % 2 == 0)
+    // {
+    //     gpio_set_value(LED_BLUE, 1);
+    // }
+    // else
+    // {
+    //     gpio_set_value(LED_BLUE, 0);
+    // }
     // 每5分钟保存一次系统参数
     if(time_count2 >= 300)
     {
@@ -273,6 +275,19 @@ void ui_init(void)
 {
     _sys_para_init();
     _gpios_init();
+
+    // 初始化运动控制模块
+    if (motor_init() != 0) {
+        LV_LOG_ERROR("motor_init failed");
+        // 可选：显示错误信息或退出
+    }
+    if (encoder_init() != 0) {
+        LV_LOG_ERROR("encoder_init failed");
+    }
+    if (motion_control_init() != 0) {
+        LV_LOG_ERROR("motion_control_init failed");
+    }
+
     lv_disp_t * dispp = lv_display_get_default();
     lv_theme_t * theme = lv_theme_default_init(dispp, lv_palette_main(LV_PALETTE_BLUE), lv_palette_main(LV_PALETTE_RED),
                                                true, LV_FONT_DEFAULT);
@@ -284,6 +299,7 @@ void ui_init(void)
     {
         pm_page[i] = lv_lib_pm_CreatePage(&page_manager, ui_apps[i].name, ui_apps[i].init, ui_apps[i].deinit, NULL);
     }
-    lv_lib_pm_OpenPage(&page_manager, NULL, "HomePage");
+    // lv_lib_pm_OpenPage(&page_manager, NULL, "HomePage");
+    lv_lib_pm_OpenPage(&page_manager, NULL, "ChatBotPage");
     lv_timer_create(_maintimer_cb, 1000, NULL);
 }
