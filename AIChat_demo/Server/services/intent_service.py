@@ -37,6 +37,23 @@ class IntentService:
             "用户: 你好呀, 能帮帮我吗\n"
             '返回: {"function_call": {"name": "continue_chat"}}\n'
             "```\n"
+            # 新增新函数示例
+            "```\n"
+            "用户: 向前走30厘米\n"
+            '返回: {"function_call": {"name": "robot_move_forward", "arguments": {"distance": 30}}}\n'
+            "```\n"
+            "```\n"
+            "用户: 向后走10厘米\n"
+            '返回: {"function_call": {"name": "robot_move_backward", "arguments": {"distance": 10}}}\n'
+            "```\n"
+            "```\n"
+            "用户: 左转90度\n"
+            '返回: {"function_call": {"name": "robot_turn", "arguments": {"angle": -90}}}\n'
+            "```\n"
+            "```\n"
+            "用户: 右转45度\n"
+            '返回: {"function_call": {"name": "robot_turn", "arguments": {"angle": 45}}}\n'
+            "```\n"
             "```\n"
             "用户: 请先左转，然后后退\n"
             '[{"function_call": {"name": "robot_move", "arguments": {"direction": "left"}}}, {"function_call": {"name": "robot_move", "arguments": {"direction": "backward"}}}]\n'

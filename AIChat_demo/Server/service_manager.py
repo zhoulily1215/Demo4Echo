@@ -39,6 +39,32 @@ class ServiceManager:
         # 默认的一些意图注册到系统
         global_registry.register_function("continue_chat", "继续聊天意图", {}, continue_chat)
         global_registry.register_function("exit_chat", "结束对话意图", {}, handle_exit_intent)
+        # 注册 robot_move_forward
+        global_registry.register_function(
+            function_name="robot_move_forward",
+            description="让机器人向前移动指定的距离",
+            parameters={
+                "distance": "移动距离，单位是厘米（cm）"
+            }
+        )
+
+        # 注册 robot_move_backward
+        global_registry.register_function(
+            function_name="robot_move_backward",
+            description="让机器人向后移动指定的距离",
+            parameters={
+                "distance": "移动距离，单位是厘米（cm）"
+            }
+        )
+
+        # 注册 robot_turn
+        global_registry.register_function(
+            function_name="robot_turn",
+            description="让机器人原地旋转指定的角度",
+            parameters={
+                "angle": "旋转角度，单位是度（°）。正值为顺时针，负值为逆时针。"
+            }
+        )
 
     def reset_services(self):
         """
